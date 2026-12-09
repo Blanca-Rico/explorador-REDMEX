@@ -44,14 +44,13 @@ def descargar_excel(nombre):
 
 
 def leer_excel(nombre):
-    if "sharepoint" in st.secrets:
-        contenido = descargar_excel(nombre)
-    else:
-        archivo = st.file_uploader(f"Cargar {nombre}", type=["xlsx"], key=nombre)
-        if archivo is None:
-            return None
-        contenido = archivo.getvalue()
-    return pd.read_excel(BytesIO(contenido), sheet_name=None, engine="openpyxl")
+    ruta = Path(__file__).resolve().parent / nombre
+
+    if not ruta.is_file():
+        st.error(f"Falta {nombre} en la misma carpeta que explorador_curricular.py.")
+        return None
+
+    return pd.read_excel(ruta, sheet_name=None, engine="openpyxl")
 
 
 def seleccionar(etiqueta, valores, todos, clave):
